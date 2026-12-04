@@ -44,12 +44,118 @@ Based on the sound sensor's sensitivity, it sends the data from the sensor to th
 - Connect **VCC** to **3V3**
 
 ## Writing the Code:
-Now that we have everything wired, we can now **turn on** the Raspberry Pi and start coding. But before we start coding we have to make sure that we have a virtual environment set up.
+Now that we have everything wired, we can now **turn on** the Raspberry Pi and start coding. But before we start coding, we have to make sure that we have a virtual environment set up.
 - If you don't have a virtual environment set up yet, follow these steps:
   - Create a folder where you want all your Python scripts to be located. (You can also use another folder if you'd like)
-  - Open your terminal and type in this command:
+  - Open your Terminal and type in this command:
     ```
     cd folder_name
     ```
-    Make sure that you change folder_name to the actual folder name
-  -
+    Make sure that you change folder_name to the actual folder name. You may also already be in another directory (folder). To get back to where you are in no directory, use this command and then run the first one again:
+    ```
+    cd ..
+    ```
+    This command allows you to back out of a directory whenever you need to.
+  - Once inside the desired directory, install the venv program by typing the following command:
+    ```
+    sudo apt install python3-venv
+    ```
+    **Make sure that you are in the directory where you would like to install this.**
+  - After running the program, we now need to install the virtual environment. Type and run the following command:
+    ```
+    python3 -m venv venv --system-site-packages
+    ```
+  - To activate the virtual environment, you must use the following command:
+    ```
+    source venv/bin/activate
+    ```
+    You must type this command in before installing any libraries. Make sure that you remember this as if you want to make anymore projects in the future this will be a huge help. **NOTE: This command will only work when in the correct directory!**
+  - Try installing this library:
+    ```
+    pip install cosway
+    ```
+    If it runs without fail, then congratulations, you now have a virtual environment installed!
+- After installing your virtual environment, on your Raspberry Pi, go to Menu --> Preferences --> Raspberry Pi Configuration --> Interfaces and enable I2C. Should look something like this:
+
+<img width="1640" height="923" alt="image" src="https://github.com/user-attachments/assets/d29773c9-d5ef-418e-83ac-a40fbb18db8b" />
+
+If this setting is not enabled, the project will not work.
+
+- Activate your virtual environment (source venv/bin/activate) and install the following library:
+  ```
+  pip install RPLCD smbus2
+  ```
+- After installing the library, make sure your LCD display is wired correctly. After that, run this command in the Terminal:
+  ```
+  i2cdetect -y 1
+  ```
+  This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Look at the video below if stuck:
+  **Insert Video**
+- Once we are done with these steps, we are ready to start coding.
+  - Create a program called 'sound_meter.py' (or whatever you decide to name it):
+  You can do this in the terminal by using:
+  ```
+  touch sound_meter.py
+  ```
+```python
+from RPLCD.i2c import CharLCD
+from gpiozero import DigitalInputDevice
+from gpiozero import PWMOutputDevice
+import time
+
+lcd = CharLCD(i2c_expander='PCF8574', address=0x27, port=1, cols=16, rows=2) # Change address, port, cols, and rows to match your LCD
+sound_sensor = DigitalInputDevice(18, pull_up=True) #Change pin number to match yours
+buzzer = PWMOutputDevice(19, active_high=False, frequency=1) #Change pin number to match your wiring. You could also change the frequency to change how the buzzer sounds.
+
+# Tests the buzzer
+buzzer.value = 0.5
+time.sleep(0.5)
+buzzer.off()
+
+class SoundLevel:
+  def __init__(self, lcd, buzzer):
+    self.lcd = lcd
+    self.buzzer = buzzer
+    self.is_alerting = False
+  def normal_slvl(self):
+    # This function is called when the sound level is normal. It clears the LCD and displays a message indicating that the environment is quiet. It also sets the is_alert flag to False, indicating that there is no alert currently active.
+    self.lcd.clear()
+    self.lcd.write_string("It's quiet,\r\ntoo quiet...")
+    self.is_alerting = False
+  def alert_slvl(self):
+    # This function is called when the sound level exceeds a certain threshold. It first checks if an alert is already active (is_alerting flag). If not, it sets the is_alerting flag to True, clears the LCD, and displays a message indicating that sound has been detected. It then flashes the LCD backlight and buzzes the buzzer for 3 seconds, followed by a 2-second pause before returning to the normal sound level state.
+    if self.is_alerting:
+      return
+    self.is_alerting = True
+    self.lcd.clear()
+    self.lcd.write_string("Sound detected!")
+
+    # Flashes and buzzes for 3 seconds
+    for _ in range(3):
+      self.lcd.backlight_enabled = False
+      self.buzzer.value = 0.5
+      time.sleep(0.5)
+      self.lcd.backlight_enable = True
+      self.buzzer.off()
+      time.sleep(0.5)
+
+    time.sleep(2)
+    self.normal_slvl()
+try:
+  # Initialize the SoundLevel class and set up the sound sensor to trigger the alert_slvl method when activated. The program then enters an infinite loop, sleeping for 0.1 seconds in each iteration to keep the program running and responsive to sound events.
+  sound_level = SoundLevel(lcd, buzzer)
+  sound_level.normal_slvl()
+  sound_sensor.when_activated = sound_level.alert_slvl
+
+  while True:
+    time.sleep(0.1)
+
+except KeyboardInterrupt:
+  # This block handles the cleanup when the program is interrupted (e.g., by pressing Ctrl+C). It turns off the buzzer, enables the LCD backlight, clears the LCD, and displays a farewell message before exiting.
+  buzzer.off()
+  lcd.backlight_enabled = True
+  lcd.clear()
+  lcd.write_string("I'll be back,\r\nsoon..")
+  time.sleep(1)
+  lcd.clear()
+```
