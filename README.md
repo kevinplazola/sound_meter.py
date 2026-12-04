@@ -2,7 +2,7 @@
 
 ### Summary:
 
-This project takes input from a sound sensor and, based on the input of the sound sensor, it relays that information to a separate display screen.
+This project takes input from a sound sensor and, based on how loud its environment is, it relays that information to a separate display screen.
 
 <img width="3024" height="4032" alt="IMG_2702" src="https://github.com/user-attachments/assets/59df5c8a-9a31-4b53-9844-8e06c623b6ea" />
 
