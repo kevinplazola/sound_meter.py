@@ -2,11 +2,11 @@
 
 ### Summary:
 
-This project takes input from a sound sensor and, based on how sensitive the sensor is, displays how loud the environment around it is.
+This project takes input from a sound sensor and, based on the input of the sound sensor, it relays that information to a separate display screen.
 
 <img width="3024" height="4032" alt="IMG_2702" src="https://github.com/user-attachments/assets/59df5c8a-9a31-4b53-9844-8e06c623b6ea" />
 
-Based on the sound sensor's sensitivity, it sends the data from the sensor to the display and shows if the environment around the sensor is too loud. The sound sensor's sensitivity can be changed by the user to determine how loud the environment has to be for the "alarm" (Buzzer) to trigger. The higher the sensitivity, the less sound has to be made to set off the "alarm".
+Based on the sensor's input, it sends the data from the sensor to the display and shows if the environment around the sensor is too loud. The sound sensor's sensitivity can be changed by the user to determine how loud the environment has to be for the "alarm" (Buzzer) to trigger. The higher the sensitivity, the less sound has to be made to set off the "alarm".
 
 ## What Do I Need?
 
@@ -14,10 +14,11 @@ Based on the sound sensor's sensitivity, it sends the data from the sensor to th
 1. Raspberry Pi
 2. T-Clobber
 3. Breadboard
-4. 10 Male-to-Female Wires
-5. 16x2 I2C LCD Display Screen
-6. Elecbee LM393 Sound Sensor
-7. Buzzer
+4. Phillips-Head Screwdriver (Fine-Tip preferred)
+5. 10 Male-to-Female Wires
+6. 16x2 I2C LCD Display Screen
+7. Elecbee LM393 Sound Sensor
+8. Buzzer
 
 ### Wiring:
 **MAKE SURE THAT THE RASPBERRY PI IS UNPLUGGED WHEN WIRING, OR ELSE YOU RUN THE RISK OF FRYING THE RASPBERRY PI AND SENSORS!!**
@@ -26,25 +27,25 @@ Based on the sound sensor's sensitivity, it sends the data from the sensor to th
 
 
 
-- Connect **OUT** (Could also be called DO) to a **GPIO pin**
+- Connect **OUT** (Could also be called DO) to a **GPIO pin (General-Purpose Input/Output, allows objects/hardware to be wired to a pin and be able to communicate with the Raspberry Pi)**
 - Connect **GND** to **Ground (GND)**
-- Connect **VCC** to **3V3**
+- Connect **VCC (Voltage at Common Collector, voltage that is given to the module/sensor)** to **3V3 (3 Volts)**
 
 <img width="3024" height="4032" alt="IMG_2706" src="https://github.com/user-attachments/assets/e8b26b07-e786-4fcb-a017-b877f106488d" />
 
 - Connect **GND** to **Ground (GND)**
-- Connect **VCC** to **5.0V**
+- Connect **VCC** to **5.0V (5 Volts)**
 - Connect **SDA** to **SDA**
-- Connect **SCL** to **SCL** (**Make sure** that it is SCL and not SCLK, as these are different pins)
+- Connect **SCL** to **SCL (Serial Clock, allows for timing and speed measurements)** (**Make sure** that it is SCL and not SCLK (same purpose as the SCL pin but communicates to SPI (Serial Peripheral Interface) devices like SD cards), as these are different pins)
 
 <img width="3008" height="2256" alt="3841c318-2750-4c5d-a096-2526bb8c505e" src="https://github.com/user-attachments/assets/aee5b013-a0ac-4a97-835a-fd3631e07ade" />
 
 - Connect **GND** to **Ground (GND)**
-- Conncet **I/O** to **GPIO pin**
+- Conncet **I/O (Input-Output)** to **GPIO pin**
 - Connect **VCC** to **3V3**
 
 ## Writing the Code:
-Now that we have everything wired, we can now **turn on** the Raspberry Pi and start coding. But before we start coding, we have to make sure that we have a virtual environment set up.
+Now that we have everything wired, we can now **turn on** the Raspberry Pi and start coding. But before we start coding, we have to make sure that we have a virtual environment set up. You use a virtual environment because certain libraries can conflict with each other, and a virtual environment allows you to avoid this by reverting to a "clean" version of Python.
 - If you don't have a virtual environment set up yet, follow these steps:
   - Create a folder where you want all your Python scripts to be located. (You can also use another folder if you'd like)
   - Open your Terminal and type in this command:
@@ -91,6 +92,7 @@ If this setting is not enabled, the project will not work.
   ```
   This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Look at the video below if stuck:
   **Insert Video**
+- Make sure that you adjust the sensor's sensitivity to sound by using a (Fine-Tip) Phillips-Head Screwdriver (Looks like an X). Locate the blue box on the sensor; it should have a blue-boxed exterior and a grey X inside. This is also called the Potentiometer. Turn the dial until the status LED first turns off when it is quiet. Test it by making sound at the distance that is going to be used, and adjust as needed.
 - Once we are done with these steps, we are ready to start coding.
   - Create a program called 'sound_meter.py' (or whatever you decide to name it):
   You can do this in the terminal by using:
