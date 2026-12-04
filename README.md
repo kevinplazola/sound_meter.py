@@ -35,7 +35,7 @@ Based on the sensor's input, it sends the data from the sensor to the display an
 
 - Connect **GND** to **Ground (GND)**
 - Connect **VCC** to **5.0V (5 Volts)**
-- Connect **SDA** to **SDA**
+- Connect **SDA** to **SDA (Serial Data, transfers data from the Raspberry Pi to I2C devices)**
 - Connect **SCL** to **SCL (Serial Clock, allows for timing and speed measurements)** (**Make sure** that it is SCL and not SCLK (same purpose as the SCL pin but communicates to SPI (Serial Peripheral Interface) devices like SD cards), as these are different pins)
 
 <img width="3008" height="2256" alt="3841c318-2750-4c5d-a096-2526bb8c505e" src="https://github.com/user-attachments/assets/aee5b013-a0ac-4a97-835a-fd3631e07ade" />
