@@ -90,13 +90,9 @@ If this setting is not enabled, the project will not work.
   ```
   i2cdetect -y 1
   ```
-  This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Make sure when marking down the rows you start from index zero (start counting up from 0). Look at the photos below if stuck:
+  This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Make sure when marking down the rows you start from index zero (start counting up from 0). Look at the photo below if stuck:
 
-<img width="3440" height="1440" alt="20261207_08h53m13s_grim" src="https://github.com/user-attachments/assets/f0ad9763-7392-4ea6-8911-281c972f46f1" />
-
-
-<img width="3440" height="1440" alt="20261207_08h54m48s_grim" src="https://github.com/user-attachments/assets/9e11b29c-04da-41be-b5df-2a568a0a2462" />
-
+<img width="647" height="339" alt="Untitled Design" src="https://github.com/user-attachments/assets/2b0964ea-68b4-4c9b-9881-8c6a8ac8707a" />
 
   
 - Make sure that you adjust the sensor's sensitivity to sound by using a (Fine-Tip) Phillips-Head Screwdriver (Looks like an X). Locate the blue box on the sensor; it should have a blue-boxed exterior and a grey X inside. This is also called the Potentiometer. Turn the dial until the status LED first turns off when it is quiet. Test it by making sound at the distance that is going to be used, and adjust as needed.
