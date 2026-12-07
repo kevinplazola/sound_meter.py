@@ -90,8 +90,15 @@ If this setting is not enabled, the project will not work.
   ```
   i2cdetect -y 1
   ```
-  This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Look at the video below if stuck:
-  **Insert Video**
+  This ensures that your Pi is reading and receiving a signal from the display. If it is, it should display a number. This number is vital to the code, as you need it to write to the display. Once you have this number, put 0x in front of it (For example, if the number I got was 20, I would then put 0x in front to make it 0x20); that is now your LCD display's address, and this is how we are going to be able to communicate with it. Also, make sure to mark down its position using the columns and rows. Make sure when marking down the rows you start from index zero (start counting up from 0). Look at the photos below if stuck:
+
+<img width="3440" height="1440" alt="20261207_08h53m13s_grim" src="https://github.com/user-attachments/assets/f0ad9763-7392-4ea6-8911-281c972f46f1" />
+
+
+<img width="3440" height="1440" alt="20261207_08h54m48s_grim" src="https://github.com/user-attachments/assets/9e11b29c-04da-41be-b5df-2a568a0a2462" />
+
+
+  
 - Make sure that you adjust the sensor's sensitivity to sound by using a (Fine-Tip) Phillips-Head Screwdriver (Looks like an X). Locate the blue box on the sensor; it should have a blue-boxed exterior and a grey X inside. This is also called the Potentiometer. Turn the dial until the status LED first turns off when it is quiet. Test it by making sound at the distance that is going to be used, and adjust as needed.
 - Once we are done with these steps, we are ready to start coding.
   - Create a program called 'sound_meter.py' (or whatever you decide to name it):
@@ -119,14 +126,17 @@ class SoundLevel:
     self.lcd = lcd
     self.buzzer = buzzer
     self.is_alerting = False
+    self.running = True
   def normal_slvl(self):
     # This function is called when the sound level is normal. It clears the LCD and displays a message indicating that the environment is quiet. It also sets the is_alert flag to False, indicating that there is no alert currently active.
+    if not self.running:
+      return
     self.lcd.clear()
     self.lcd.write_string("It's quiet,\r\ntoo quiet...")
     self.is_alerting = False
   def alert_slvl(self):
     # This function is called when the sound level exceeds a certain threshold. It first checks if an alert is already active (is_alerting flag). If not, it sets the is_alerting flag to True, clears the LCD, and displays a message indicating that sound has been detected. It then flashes the LCD backlight and buzzes the buzzer for 3 seconds, followed by a 2-second pause before returning to the normal sound level state.
-    if self.is_alerting:
+    if self.is_alerting or not self.running:
       return
     self.is_alerting = True
     self.lcd.clear()
@@ -154,6 +164,8 @@ try:
 
 except KeyboardInterrupt:
   # This block handles the cleanup when the program is interrupted (e.g., by pressing Ctrl+C). It turns off the buzzer, enables the LCD backlight, clears the LCD, and displays a farewell message before exiting.
+  sound_level.running = False
+  time.sleep(0.6)
   buzzer.off()
   lcd.backlight_enabled = True
   lcd.clear()
