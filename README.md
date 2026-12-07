@@ -76,7 +76,7 @@ Now that we have everything wired, we can now **turn on** the Raspberry Pi and s
     pip install cosway
     ```
     If it runs without fail, then congratulations, you now have a virtual environment installed!
-- After installing your virtual environment, on your Raspberry Pi, go to Menu --> Preferences --> Raspberry Pi Configuration --> Interfaces and enable I2C. Should look something like this:
+- After installing your virtual environment, on your Raspberry Pi, go to Menu (Top left of the screen, looks like a raspberry) --> Preferences --> Raspberry Pi Configuration --> Interfaces and enable I2C. Should look something like this:
 
 <img width="1640" height="923" alt="image" src="https://github.com/user-attachments/assets/d29773c9-d5ef-418e-83ac-a40fbb18db8b" />
 
