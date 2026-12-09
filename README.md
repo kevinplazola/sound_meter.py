@@ -169,3 +169,8 @@ except KeyboardInterrupt:
   time.sleep(1)
   lcd.clear()
 ```
+Video:
+
+
+https://github.com/user-attachments/assets/9a1ce7b7-9845-4b34-98a2-85443b9abd2c
+
